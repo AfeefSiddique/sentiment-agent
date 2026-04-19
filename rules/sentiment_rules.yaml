@@ -1,0 +1,137 @@
+# ─────────────────────────────────────────────────────────────
+# Sentiment Rules Configuration
+# Edit thresholds, labels, and context-specific overrides here.
+# No code redeploy needed — hot-reloaded on each request.
+# ─────────────────────────────────────────────────────────────
+
+version: "1.0"
+
+# ── Global Score Thresholds ───────────────────────────────────
+# Sentiment score is a float in [-1.0, 1.0]
+thresholds:
+  very_positive:  0.60
+  positive:       0.15
+  neutral_upper:  0.15
+  neutral_lower: -0.15
+  negative:      -0.15
+  very_negative: -0.60
+
+# ── Label Map ─────────────────────────────────────────────────
+# Maps threshold band → human label
+labels:
+  very_positive: "Very Positive"
+  positive:      "Positive"
+  neutral:       "Neutral"
+  negative:      "Negative"
+  very_negative: "Very Negative"
+
+# ── Tone Adjectives ───────────────────────────────────────────
+# Descriptive tone attached to response for UX use
+tone_map:
+  very_positive: "enthusiastic"
+  positive:      "appreciative"
+  neutral:       "matter-of-fact"
+  negative:      "dissatisfied"
+  very_negative: "frustrated"
+
+# ── Context-Specific Rule Overrides ──────────────────────────
+# Per-context: shift thresholds or override label for domain accuracy
+contexts:
+  product_review:
+    description: "E-commerce product reviews tend toward positivity bias"
+    threshold_shift: -0.05        # shift score DOWN by 0.05 before labeling
+    boost_keywords:               # these words bump score up by keyword_boost
+      - "love"
+      - "amazing"
+      - "excellent"
+    penalize_keywords:            # these words push score down
+      - "broken"
+      - "terrible"
+      - "refund"
+    keyword_boost: 0.08
+
+  customer_support:
+    description: "Support tickets are inherently negative; recalibrate neutral band"
+    threshold_shift: 0.10         # shift UP — neutral is more forgiving here
+    boost_keywords:
+      - "resolved"
+      - "fixed"
+      - "thank"
+    penalize_keywords:
+      - "unacceptable"
+      - "lawsuit"
+      - "disgusting"
+    keyword_boost: 0.10
+
+  social_media:
+    description: "Social content is hyperbolic; tighten very_positive threshold"
+    threshold_shift: 0.0
+    override_thresholds:
+      very_positive: 0.75         # harder to hit very_positive on social
+    boost_keywords:
+      - "!!!!"
+      - "best"
+      - "goat"
+    penalize_keywords:
+      - "cancel"
+      - "scam"
+    keyword_boost: 0.05
+
+  clinical_notes:
+    description: "Medical notes are neutral by default; only flag extremes"
+    threshold_shift: 0.0
+    override_thresholds:
+      very_positive:  0.80
+      positive:       0.40
+      neutral_upper:  0.40
+      neutral_lower: -0.40
+      negative:      -0.40
+      very_negative: -0.80
+    keyword_boost: 0.0
+
+  financial_report:
+    description: "Financial language — 'loss' is not emotional negativity"
+    threshold_shift: 0.0
+    penalize_keywords:
+      - "default"
+      - "bankruptcy"
+      - "collapse"
+    boost_keywords:
+      - "profit"
+      - "growth"
+      - "outperform"
+    keyword_boost: 0.06
+
+# ── Hard Override Rules ───────────────────────────────────────
+# Pattern-matched overrides that bypass the ML score entirely
+# These run before scoring and short-circuit to a fixed label.
+hard_overrides:
+  - id: "profanity_negative"
+    description: "Any profanity → forced Very Negative"
+    match_any:
+      - "fuck"
+      - "shit"
+      - "bastard"
+    force_label: "Very Negative"
+    force_score: -0.95
+
+  - id: "all_caps_emphasis"
+    description: "ALL CAPS text shifts score up by 0.10"
+    pattern: "ALL_CAPS_RATIO > 0.5"
+    score_shift: 0.10
+
+  - id: "sarcasm_signal"
+    description: "Detects likely sarcasm phrases and inverts polarity"
+    match_any:
+      - "oh great"
+      - "yeah right"
+      - "sure sure"
+      - "totally fine"
+    invert_polarity: true
+
+# ── Confidence Thresholds ─────────────────────────────────────
+# Below min_confidence → return label "Uncertain"
+confidence:
+  min_confidence: 0.55
+  uncertain_label: "Uncertain"
+  uncertain_tone:  "ambiguous"

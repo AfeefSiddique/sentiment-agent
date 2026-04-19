@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1776589370556,
+    "name": "hakane",
+    "email": "hakane@gmail.com",
+    "text": "I having issue setting up the product",
+    "context": "customer_support",
+    "label": "Uncertain",
+    "score": 0.0971,
+    "confidence": 0.15,
+    "tone": "ambiguous",
+    "date": "2026-04-19T09:02:50.556Z"
+  },
+  {
+    "id": 1776589244601,
+    "name": "Lisa",
+    "email": "lisakhan@outlook.com",
+    "text": "I liked the product",
+    "context": "product_review",
+    "label": "Positive",
+    "score": 0.4414,
+    "confidence": 0.5529,
+    "tone": "appreciative",
+    "date": "2026-04-19T09:00:44.601Z"
+  }
+]

@@ -1,0 +1,101 @@
+### Sentiment Agent — API Tests (VS Code REST Client)
+### Install extension: humao.rest-client
+### Set your API key below, then click "Send Request" above each block
+
+@baseUrl = http://localhost:8000
+@apiKey = dev-key-change-me
+
+###
+### 1. Health Check
+GET {{baseUrl}}/health
+
+###
+### 2. Analyze — Positive product review
+POST {{baseUrl}}/api/v1/analyze
+Content-Type: application/json
+X-API-Key: {{apiKey}}
+
+{
+  "text": "I absolutely love this product! It exceeded all my expectations and arrived super fast.",
+  "context": "product_review",
+  "include_metadata": true
+}
+
+###
+### 3. Analyze — Negative customer support
+POST {{baseUrl}}/api/v1/analyze
+Content-Type: application/json
+X-API-Key: {{apiKey}}
+
+{
+  "text": "Still waiting for a response after 5 days. This is completely unacceptable.",
+  "context": "customer_support",
+  "include_metadata": true
+}
+
+###
+### 4. Analyze — Sarcasm detection (rule override)
+POST {{baseUrl}}/api/v1/analyze
+Content-Type: application/json
+X-API-Key: {{apiKey}}
+
+{
+  "text": "Oh great, another update that breaks everything. Yeah right, totally fine.",
+  "include_metadata": true
+}
+
+###
+### 5. Analyze — Neutral financial text
+POST {{baseUrl}}/api/v1/analyze
+Content-Type: application/json
+X-API-Key: {{apiKey}}
+
+{
+  "text": "Q3 revenue remained flat at $2.1B, in line with analyst expectations.",
+  "context": "financial_report",
+  "include_metadata": true
+}
+
+###
+### 6. Analyze — No metadata (clean response for production)
+POST {{baseUrl}}/api/v1/analyze
+Content-Type: application/json
+X-API-Key: {{apiKey}}
+
+{
+  "text": "The delivery was a bit slow but the product quality is excellent.",
+  "context": "product_review",
+  "include_metadata": false
+}
+
+###
+### 7. Batch analyze
+POST {{baseUrl}}/api/v1/analyze/batch
+Content-Type: application/json
+X-API-Key: {{apiKey}}
+
+{
+  "items": [
+    { "text": "Best purchase I have ever made!", "context": "product_review" },
+    { "text": "It is okay, nothing special", "context": "product_review" },
+    { "text": "Broken on arrival, terrible quality", "context": "product_review" }
+  ]
+}
+
+###
+### 8. List all active rules
+GET {{baseUrl}}/api/v1/rules
+X-API-Key: {{apiKey}}
+
+###
+### 9. Missing API key — should return 403
+POST {{baseUrl}}/api/v1/analyze
+Content-Type: application/json
+
+{
+  "text": "Test without auth"
+}
+
+###
+### 10. API docs (open in browser)
+GET {{baseUrl}}/docs

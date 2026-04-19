@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>4utech — Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --border: #1e1e2e;
+    --text: #e8e8f0;
+    --muted: #6b6b80;
+    --accent: #7c6af7;
+    --vp: #22c97a;
+    --p: #6ab8ff;
+    --n: #ff8c42;
+    --vn: #ff4f6a;
+    --neu: #9b9bb0;
+    --warn: #f5c842;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+  }
+
+  /* ── Login ── */
+  #login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+
+  .login-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2.5rem;
+    width: 100%;
+    max-width: 380px;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .login-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+  }
+
+  .brand-logo {
+    width: 36px;
+    height: 36px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 0.85rem;
+  }
+
+  .brand-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+
+  .login-card h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+  }
+
+  .login-card p {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 1.75rem;
+  }
+
+  .field { margin-bottom: 1rem; }
+
+  label {
+    display: block;
+    font-size: 0.68rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.4rem;
+  }
+
+  input, select {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    padding: 0.65rem 0.9rem;
+    transition: border-color 0.2s;
+  }
+
+  input:focus, select:focus { outline: none; border-color: var(--accent); }
+
+  .login-btn {
+    width: 100%;
+    background: var(--accent);
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    padding: 0.7rem;
+    margin-top: 0.5rem;
+    transition: opacity 0.2s;
+  }
+
+  .login-btn:hover { opacity: 0.85; }
+  .login-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .login-error {
+    font-size: 0.75rem;
+    color: var(--vn);
+    margin-top: 0.75rem;
+    text-align: center;
+    display: none;
+  }
+
+  /* ── Dashboard ── */
+  #dashboard-page { display: none; padding: 2rem; }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1.25rem;
+  }
+
+  .header-left { display: flex; align-items: center; gap: 1rem; }
+
+  header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
+
+  .badge-admin {
+    font-size: 0.65rem;
+    background: #1e1a3a;
+    color: var(--accent);
+    border: 1px solid #2e2a4a;
+    padding: 2px 10px;
+    border-radius: 20px;
+  }
+
+  .logout-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    padding: 0.4rem 0.9rem;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .logout-btn:hover { border-color: var(--vn); color: var(--vn); }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.75rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0;
+  }
+
+  .tab-btn {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    padding: 0.5rem 1rem;
+    margin-bottom: -1px;
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* Stats */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem;
+  }
+
+  .stat-card .slabel {
+    font-size: 0.62rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.4rem;
+  }
+
+  .stat-card .svalue {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  /* Filter bar */
+  .filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    padding: 0.3rem 0.9rem;
+    transition: all 0.2s;
+  }
+
+  .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .filter-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* Reviews */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+  }
+
+  .section-header h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  .section-header small { font-size: 0.7rem; color: var(--muted); }
+
+  .review-list { display: flex; flex-direction: column; gap: 0.75rem; }
+
+  .review-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.1rem 1.25rem;
+    animation: fadeUp 0.3s ease both;
+    transition: border-color 0.2s;
+  }
+
+  .review-card:hover { border-color: #2e2e42; }
+  .review-card.flagged { border-color: #2e2a10; }
+
+  .card-top {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.75rem;
+    align-items: start;
+  }
+
+  .reviewer {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #1e1a3a;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .reviewer-info .rname { font-size: 0.82rem; font-weight: 500; }
+  .reviewer-info .remail { font-size: 0.68rem; color: var(--muted); }
+
+  .review-text {
+    font-size: 0.82rem;
+    line-height: 1.6;
+    margin-bottom: 0.6rem;
+  }
+
+  .review-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.4rem;
+  }
+
+  .badge {
+    font-size: 0.62rem;
+    font-weight: 500;
+    padding: 2px 10px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .badge-vp  { background: #0d2e1e; color: var(--vp); }
+  .badge-p   { background: #0d1f2e; color: var(--p);  }
+  .badge-neu { background: #1a1a24; color: var(--neu); }
+  .badge-n   { background: #2e1a0d; color: var(--n);  }
+  .badge-vn  { background: #2e0d12; color: var(--vn); }
+  .badge-warn { background: #2e2710; color: var(--warn); }
+
+  .meta-item { font-size: 0.68rem; color: var(--muted); }
+  .review-date { font-size: 0.65rem; color: var(--muted); }
+
+  /* Card action buttons */
+  .card-actions { display: flex; flex-direction: column; gap: 0.4rem; align-items: flex-end; }
+
+  .action-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    padding: 0.25rem 0.6rem;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .delete-btn { color: var(--muted); }
+  .delete-btn:hover { border-color: var(--vn); color: var(--vn); }
+
+  .flag-btn { color: var(--warn); border-color: #2e2710; }
+  .flag-btn:hover { background: #2e2710; }
+  .flag-btn.flagged { background: #2e2710; }
+
+  /* Flag dropdown */
+  .flag-panel {
+    display: none;
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .flag-panel.open { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+
+  .flag-panel label { font-size: 0.7rem; color: var(--warn); margin-bottom: 0; }
+
+  .flag-panel select {
+    background: var(--bg);
+    border: 1px solid #2e2710;
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 0.75rem;
+    padding: 0.35rem 0.6rem;
+    width: auto;
+  }
+
+  .confirm-flag-btn {
+    background: #2e2710;
+    border: 1px solid var(--warn);
+    border-radius: 6px;
+    color: var(--warn);
+    cursor: pointer;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    padding: 0.35rem 0.75rem;
+    transition: background 0.2s;
+  }
+
+  .confirm-flag-btn:hover { background: #3e3510; }
+
+  /* Corrections tab */
+  .correction-card {
+    background: var(--surface);
+    border: 1px solid #2e2710;
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    animation: fadeUp 0.3s ease both;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.75rem;
+  }
+
+  .correction-arrow {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.5rem 0;
+    font-size: 0.75rem;
+  }
+
+  .correction-arrow .from { color: var(--muted); text-decoration: line-through; }
+  .correction-arrow .arrow { color: var(--muted); }
+  .correction-arrow .to { color: var(--warn); font-weight: 500; }
+
+  .breakdown-list { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1rem; }
+
+  .breakdown-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.6rem 1rem;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+  }
+
+  .breakdown-count {
+    background: #2e2710;
+    color: var(--warn);
+    border-radius: 20px;
+    padding: 1px 10px;
+    font-size: 0.7rem;
+  }
+
+  .empty {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.82rem;
+    padding: 3rem;
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── Login Page ── -->
+<div id="login-page">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="brand-logo">4u</div>
+      <span class="brand-name">4utech Admin</span>
+    </div>
+    <h2>Sign in</h2>
+    <p>Access the sentiment dashboard</p>
+    <div class="field">
+      <label>Username</label>
+      <input type="text" id="username" placeholder="Admin" />
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="password" placeholder="••••••••"
+        onkeydown="if(event.key==='Enter') login()" />
+    </div>
+    <button class="login-btn" id="login-btn" onclick="login()">Sign in</button>
+    <div class="login-error" id="login-error"></div>
+  </div>
+</div>
+
+<!-- ── Dashboard Page ── -->
+<div id="dashboard-page">
+  <header>
+    <div class="header-left">
+      <h1>4utech</h1>
+      <span class="badge-admin">admin</span>
+    </div>
+    <button class="logout-btn" onclick="logout()">Sign out</button>
+  </header>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat-card"><div class="slabel">Total</div><div class="svalue" id="stat-total">—</div></div>
+    <div class="stat-card"><div class="slabel">Avg Score</div><div class="svalue" id="stat-avg">—</div></div>
+    <div class="stat-card"><div class="slabel" style="color:var(--vp)">Very Positive</div><div class="svalue" style="color:var(--vp)" id="stat-vp">—</div></div>
+    <div class="stat-card"><div class="slabel" style="color:var(--p)">Positive</div><div class="svalue" style="color:var(--p)" id="stat-p">—</div></div>
+    <div class="stat-card"><div class="slabel" style="color:var(--n)">Negative</div><div class="svalue" style="color:var(--n)" id="stat-n">—</div></div>
+    <div class="stat-card"><div class="slabel" style="color:var(--vn)">Very Negative</div><div class="svalue" style="color:var(--vn)" id="stat-vn">—</div></div>
+    <div class="stat-card"><div class="slabel" style="color:var(--warn)">Flagged</div><div class="svalue" style="color:var(--warn)" id="stat-flagged">—</div></div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('reviews', this)">All Feedback</button>
+    <button class="tab-btn" onclick="switchTab('corrections', this)">Flagged / Corrections</button>
+  </div>
+
+  <!-- Tab: Reviews -->
+  <div class="tab-content active" id="tab-reviews">
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+      <button class="filter-btn" onclick="setFilter('Very Positive', this)">Very Positive</button>
+      <button class="filter-btn" onclick="setFilter('Positive', this)">Positive</button>
+      <button class="filter-btn" onclick="setFilter('Neutral', this)">Neutral</button>
+      <button class="filter-btn" onclick="setFilter('Negative', this)">Negative</button>
+      <button class="filter-btn" onclick="setFilter('Very Negative', this)">Very Negative</button>
+    </div>
+    <div class="section-header">
+      <h2>Customer Feedback</h2>
+      <small id="review-count"></small>
+    </div>
+    <div class="review-list" id="review-list"></div>
+  </div>
+
+  <!-- Tab: Corrections -->
+  <div class="tab-content" id="tab-corrections">
+    <div class="section-header">
+      <h2>Flagged Misclassifications</h2>
+      <small id="corrections-count"></small>
+    </div>
+
+    <!-- Breakdown -->
+    <div id="breakdown-section" style="margin-bottom:1.5rem; display:none">
+      <div style="font-size:0.72rem; color:var(--muted); margin-bottom:0.5rem; text-transform:uppercase; letter-spacing:0.08em;">Pattern breakdown</div>
+      <div class="breakdown-list" id="breakdown-list"></div>
+    </div>
+
+    <div class="review-list" id="corrections-list"></div>
+  </div>
+</div>
+
+<script>
+  const BADGE = {
+    "Very Positive": "badge-vp",
+    "Positive":      "badge-p",
+    "Neutral":       "badge-neu",
+    "Negative":      "badge-n",
+    "Very Negative": "badge-vn",
+    "Uncertain":     "badge-neu",
+  };
+
+  const LABELS = ["Very Positive", "Positive", "Neutral", "Negative", "Very Negative"];
+  let currentFilter = "all";
+  let flaggedIds = new Set();
+
+  // ── Auth ──────────────────────────────────────────────────
+  async function checkSession() {
+    const res = await fetch("/auth/check");
+    const data = await res.json();
+    if (data.loggedIn) showDashboard();
+  }
+
+  async function login() {
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value;
+    const errorEl  = document.getElementById("login-error");
+    const btn      = document.getElementById("login-btn");
+
+    errorEl.style.display = "none";
+    btn.disabled = true;
+    btn.textContent = "Signing in...";
+
+    try {
+      const res = await fetch("/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        showDashboard();
+      } else {
+        errorEl.textContent = data.error || "Invalid credentials";
+        errorEl.style.display = "block";
+      }
+    } catch (e) {
+      errorEl.textContent = "Could not connect to server.";
+      errorEl.style.display = "block";
+    }
+
+    btn.disabled = false;
+    btn.textContent = "Sign in";
+  }
+
+  async function logout() {
+    await fetch("/auth/logout", { method: "POST" });
+    document.getElementById("dashboard-page").style.display = "none";
+    document.getElementById("login-page").style.display = "flex";
+    document.getElementById("password").value = "";
+  }
+
+  function showDashboard() {
+    document.getElementById("login-page").style.display = "none";
+    document.getElementById("dashboard-page").style.display = "block";
+    loadAll();
+  }
+
+  // ── Tabs ──────────────────────────────────────────────────
+  function switchTab(tab, btn) {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-content").forEach(t => t.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + tab).classList.add("active");
+    if (tab === "corrections") loadCorrections();
+  }
+
+  // ── Load All ──────────────────────────────────────────────
+  async function loadAll() {
+    await Promise.all([loadStats(), loadReviews(), loadFlaggedIds()]);
+  }
+
+  async function loadFlaggedIds() {
+    const res = await fetch("/admin/corrections");
+    if (res.status === 401) return;
+    const corrections = await res.json();
+    flaggedIds = new Set(corrections.map(c => c.reviewId));
+    document.getElementById("stat-flagged").textContent = flaggedIds.size;
+  }
+
+  // ── Stats ─────────────────────────────────────────────────
+  async function loadStats() {
+    const res = await fetch("/admin/stats");
+    if (res.status === 401) return;
+    const data = await res.json();
+    document.getElementById("stat-total").textContent = data.total;
+    document.getElementById("stat-avg").textContent   = data.avgScore;
+    document.getElementById("stat-vp").textContent    = data.counts["Very Positive"];
+    document.getElementById("stat-p").textContent     = data.counts["Positive"];
+    document.getElementById("stat-n").textContent     = data.counts["Negative"];
+    document.getElementById("stat-vn").textContent    = data.counts["Very Negative"];
+  }
+
+  // ── Reviews ───────────────────────────────────────────────
+  async function loadReviews() {
+    const url = currentFilter === "all"
+      ? "/admin/reviews"
+      : `/admin/reviews?filter=${encodeURIComponent(currentFilter)}`;
+
+    const res = await fetch(url);
+    if (res.status === 401) return;
+    const reviews = await res.json();
+
+    document.getElementById("review-count").textContent = reviews.length + " records";
+    const list = document.getElementById("review-list");
+
+    if (reviews.length === 0) {
+      list.innerHTML = '<div class="empty">No feedback records found.</div>';
+      return;
+    }
+
+    list.innerHTML = reviews.map(r => {
+      const isFlagged = flaggedIds.has(String(r.id));
+      return `
+      <div class="review-card ${isFlagged ? 'flagged' : ''}" id="card-${r.id}">
+        <div class="card-top">
+          <div>
+            <div class="reviewer">
+              <div class="avatar">${r.name.charAt(0).toUpperCase()}</div>
+              <div class="reviewer-info">
+                <div class="rname">${escapeHtml(r.name)}</div>
+                <div class="remail">${escapeHtml(r.email)}</div>
+              </div>
+            </div>
+            <div class="review-text">${escapeHtml(r.text)}</div>
+            <div class="review-meta">
+              <span class="badge ${BADGE[r.label] || 'badge-neu'}">${r.label}</span>
+              ${isFlagged ? '<span class="badge badge-warn">flagged</span>' : ''}
+              <span class="meta-item">score: ${r.score}</span>
+              <span class="meta-item">${r.tone}</span>
+              <span class="meta-item">confidence: ${(r.confidence * 100).toFixed(0)}%</span>
+            </div>
+            <div class="review-date">${new Date(r.date).toLocaleString()} · ${r.context}</div>
+          </div>
+          <div class="card-actions">
+            <button class="action-btn flag-btn ${isFlagged ? 'flagged' : ''}"
+              onclick="toggleFlagPanel(${r.id})">
+              ${isFlagged ? '⚑ flagged' : '⚐ flag'}
+            </button>
+            <button class="action-btn delete-btn" onclick="deleteReview(${r.id})">delete</button>
+          </div>
+        </div>
+        <div class="flag-panel" id="flag-panel-${r.id}">
+          <label>Correct label should be:</label>
+          <select id="flag-select-${r.id}">
+            ${LABELS.map(l => `<option value="${l}" ${l === r.label ? 'disabled' : ''}>${l}</option>`).join("")}
+          </select>
+          <button class="confirm-flag-btn" onclick="submitFlag(${r.id}, '${escapeHtml(r.label)}', '${escapeHtml(r.text)}', '${escapeHtml(r.name)}')">
+            Confirm
+          </button>
+        </div>
+      </div>`;
+    }).join("");
+  }
+
+  function toggleFlagPanel(id) {
+    const panel = document.getElementById("flag-panel-" + id);
+    panel.classList.toggle("open");
+  }
+
+  async function submitFlag(reviewId, originalLabel, reviewText, reviewerName) {
+    const correctedLabel = document.getElementById("flag-select-" + reviewId).value;
+
+    await fetch("/admin/corrections", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        reviewId: String(reviewId),
+        originalLabel,
+        correctedLabel,
+        reviewText,
+        reviewerName,
+      }),
+    });
+
+    flaggedIds.add(String(reviewId));
+    document.getElementById("stat-flagged").textContent = flaggedIds.size;
+    loadReviews();
+  }
+
+  async function deleteReview(id) {
+    await fetch("/admin/reviews/" + id, { method: "DELETE" });
+    flaggedIds.delete(String(id));
+    loadReviews();
+    loadStats();
+  }
+
+  function setFilter(filter, btn) {
+    currentFilter = filter;
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    loadReviews();
+  }
+
+  // ── Corrections ───────────────────────────────────────────
+  async function loadCorrections() {
+    const [cRes, sRes] = await Promise.all([
+      fetch("/admin/corrections"),
+      fetch("/admin/corrections/stats"),
+    ]);
+    if (cRes.status === 401) return;
+
+    const corrections = await cRes.json();
+    const stats = await sRes.json();
+
+    document.getElementById("corrections-count").textContent = corrections.length + " flagged";
+
+    // Breakdown
+    const breakdownSection = document.getElementById("breakdown-section");
+    const breakdownList = document.getElementById("breakdown-list");
+    if (Object.keys(stats.breakdown).length > 0) {
+      breakdownSection.style.display = "block";
+      breakdownList.innerHTML = Object.entries(stats.breakdown)
+        .sort((a, b) => b[1] - a[1])
+        .map(([key, count]) => `
+          <div class="breakdown-item">
+            <span>${key}</span>
+            <span class="breakdown-count">${count}x</span>
+          </div>
+        `).join("");
+    }
+
+    const list = document.getElementById("corrections-list");
+    if (corrections.length === 0) {
+      list.innerHTML = '<div class="empty">No flagged misclassifications yet.<br>Use the ⚐ flag button on any review.</div>';
+      return;
+    }
+
+    list.innerHTML = corrections.map(c => `
+      <div class="correction-card">
+        <div>
+          <div style="font-size:0.75rem; color:var(--muted); margin-bottom:0.4rem">
+            ${escapeHtml(c.reviewerName)}
+          </div>
+          <div style="font-size:0.82rem; margin-bottom:0.5rem">${escapeHtml(c.reviewText)}</div>
+          <div class="correction-arrow">
+            <span class="from">${c.originalLabel}</span>
+            <span class="arrow">→</span>
+            <span class="to">${c.correctedLabel}</span>
+          </div>
+          <div style="font-size:0.65rem; color:var(--muted)">${new Date(c.date).toLocaleString()}</div>
+        </div>
+        <button class="action-btn delete-btn" onclick="deleteCorrection(${c.id})">remove</button>
+      </div>
+    `).join("");
+  }
+
+  async function deleteCorrection(id) {
+    await fetch("/admin/corrections/" + id, { method: "DELETE" });
+    loadCorrections();
+    loadFlaggedIds().then(loadReviews);
+  }
+
+  function escapeHtml(text) {
+    if (!text) return "";
+    return String(text).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  checkSession();
+</script>
+</body>
+</html>
